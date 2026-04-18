@@ -9,13 +9,21 @@ import httpx
 import streamlit as st
 from dotenv import load_dotenv
 
+from ui import inject_global_css, render_hero
+
 load_dotenv(Path(__file__).resolve().parents[1] / ".env")
 
 BACKEND_URL = os.getenv("BACKEND_URL", "http://localhost:8000")
 
-st.set_page_config(page_title="Agentic AI Travel Assistant", page_icon="🧭", layout="wide")
-st.title("Agentic AI Travel Assistant")
-st.caption("Multi-agent trip planner — Planner · Destination · Budget · Itinerary · Booking · Local")
+st.set_page_config(
+    page_title="Agentic AI Travel Assistant",
+    page_icon="🧭",
+    layout="wide",
+    initial_sidebar_state="expanded",
+)
+
+inject_global_css()
+render_hero()
 
 with st.sidebar:
     st.subheader("Settings")
@@ -26,7 +34,10 @@ with st.sidebar:
         "- Itinerary\n- Booking Assistant\n- Local Experience"
     )
 
-default_prompt = "Plan a 3-day budget trip to Goa for 2 people from Delhi, interested in beaches and seafood. Budget ₹30000."
+default_prompt = (
+    "Plan a 3-day budget trip to Goa for 2 people from Delhi, "
+    "interested in beaches and seafood. Budget ₹30000."
+)
 user_request = st.text_area("Describe your trip", value=default_prompt, height=120)
 
 go = st.button("Plan my trip", type="primary")
@@ -67,8 +78,10 @@ if go and user_request.strip():
             if b.get("breakdown"):
                 st.bar_chart(b["breakdown"])
         affordable = data.get("affordable")
-        if affordable is not None:
-            st.success("Within budget ✅") if affordable else st.warning("Over budget ⚠️")
+        if affordable is True:
+            st.success("Within budget ✅")
+        elif affordable is False:
+            st.warning("Over budget ⚠️")
         if data.get("budget_notes"):
             st.caption(data["budget_notes"])
 
